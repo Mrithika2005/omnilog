@@ -1,0 +1,6 @@
+{
+  "name": "Omnilog System",
+  "description": "The Omnilog Core Engine — a zero-config telemetry system that intercepts logs across all layers (Presentation, Web API, Domain). Modular, configurable, and ready for production dependency use.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

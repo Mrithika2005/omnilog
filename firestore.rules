@@ -1,0 +1,43 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global Helpers
+    function isSignedIn() { return request.auth != null; }
+    function isValidId(id) { return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+
+    // Validation Blueprints
+    function isValidLog(data) {
+      return data.projectId is string && data.projectId.size() <= 64 &&
+             data.layer in ["presentation", "web-api", "application", "domain", "persistence", "infra", "security", "observability", "unknown"] &&
+             data.level in ["debug", "info", "warn", "error"] &&
+             data.message is string && data.message.size() <= 5000 &&
+             data.timestamp is timestamp;
+    }
+
+    function isValidProject(data) {
+      return data.name is string && data.name.size() <= 100 &&
+             data.apiKey is string && data.apiKey.size() <= 64;
+    }
+
+    // Collections
+    match /logs/{logId} {
+      allow read: if isSignedIn(); // Allow dashboard to read
+      allow create: if isValidLog(incoming()); // Allow anyone (or verify apiKey if we want to be stricter)
+      allow update, delete: if false; // Logs are immutable
+    }
+
+    match /projects/{projectId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidProject(incoming()) && incoming().id == projectId;
+      allow update: if isSignedIn() && incoming().diff(existing()).affectedKeys().hasOnly(['name']);
+      allow delete: if false;
+    }
+  }
+}

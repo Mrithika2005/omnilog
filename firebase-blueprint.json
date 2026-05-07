@@ -1,0 +1,42 @@
+{
+  "entities": {
+    "Log": {
+      "title": "Log",
+      "description": "Represents a single telemetry event or log entry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "projectId": { "type": "string", "description": "ID of the project that generated the log" },
+        "layer": { "type": "string", "enum": ["presentation", "web-api", "application", "domain", "persistence", "infra", "security", "observability", "unknown"] },
+        "level": { "type": "string", "enum": ["debug", "info", "warn", "error"] },
+        "message": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "metadata": { "type": "object", "description": "Additional context about the log event (req/res, stack trace, etc.)" },
+        "source": { "type": "string", "description": "File or component name if available" }
+      },
+      "required": ["projectId", "layer", "level", "message", "timestamp"]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "Metadata for projects using the Omnilog system.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "apiKey": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "apiKey"]
+    }
+  },
+  "firestore": {
+    "/logs/{logId}": {
+      "schema": "Log",
+      "description": "Global collection of all logs."
+    },
+    "/projects/{projectId}": {
+      "schema": "Project",
+      "description": "Project configurations."
+    }
+  }
+}
